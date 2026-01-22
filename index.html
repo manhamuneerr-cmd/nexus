@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus | Ultimate Productivity Suite</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+            overflow-x: hidden;
+            margin: 0;
+        }
+
+        .glass {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar-item:hover {
+            background: rgba(59, 130, 246, 0.1);
+            color: #3b82f6;
+        }
+
+        .active-nav {
+            background: rgba(59, 130, 246, 0.2);
+            color: #3b82f6;
+            border-right: 4px solid #3b82f6;
+        }
+
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 10px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-fade {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        /* Hero Gradient */
+        .hero-mesh {
+            background-image: 
+                radial-gradient(at 0% 0%, hsla(217,100%,15%,1) 0, transparent 50%), 
+                radial-gradient(at 50% 0%, hsla(225,100%,10%,1) 0, transparent 50%), 
+                radial-gradient(at 100% 0%, hsla(217,100%,15%,1) 0, transparent 50%);
+        }
+    </style>
+</head>
+<body class="h-screen flex flex-col md:flex-row custom-scroll">
+
+    <!-- Landing Page Overlay (Home) -->
+    <div id="home-page" class="fixed inset-0 z-[100] hero-mesh flex flex-col items-center justify-center text-center p-6 animate-fade">
+        <div class="bg-blue-600 p-4 rounded-2xl mb-6 shadow-xl shadow-blue-500/20">
+            <i class="fas fa-layer-group text-4xl text-white"></i>
+        </div>
+        <h1 class="text-5xl md:text-7xl font-extrabold mb-4 bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-400">
+            Welcome to Nexus
+        </h1>
+        <p class="text-lg md:text-xl text-slate-400 max-w-2xl mb-8 leading-relaxed">
+            The all-in-one productivity workspace for students and creators. Organize your tasks, track your growth, and secure your ideas in one elegant suite.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-4">
+            <button onclick="enterApp()" class="px-8 py-4 bg-blue-600 hover:bg-blue-500 text-white rounded-2xl font-bold text-lg transition-all transform hover:scale-105 shadow-lg shadow-blue-600/30">
+                Launch Workspace <i class="fas fa-arrow-right ml-2"></i>
+            </button>
+            <button class="px-8 py-4 bg-slate-800 hover:bg-slate-700 text-white rounded-2xl font-bold text-lg transition-all border border-slate-700">
+                View Features
+            </button>
+        </div>
+        <div class="mt-12 flex gap-8 text-slate-500 text-sm">
+            <span><i class="fas fa-shield-alt mr-2"></i> Secure Storage</span>
+            <span><i class="fas fa-bolt mr-2"></i> Fast Interface</span>
+            <span><i class="fas fa-mobile-alt mr-2"></i> Responsive</span>
+        </div>
+    </div>
+
+    <!-- App Sidebar (Hidden initially) -->
+    <aside id="app-sidebar" class="w-full md:w-64 glass h-auto md:h-full flex-col hidden">
+        <div class="p-6 flex items-center gap-3">
+            <div class="bg-blue-600 p-2 rounded-lg">
+                <i class="fas fa-layer-group text-white"></i>
+            </div>
+            <h1 class="text-xl font-bold tracking-tight">NEXUS</h1>
+        </div>
+
+        <nav class="flex-1 mt-4">
+            <a href="#" onclick="showSection('dashboard')" class="sidebar-item active-nav flex items-center px-6 py-4 transition-all" id="nav-dashboard">
+                <i class="fas fa-chart-line w-6"></i> Dashboard
+            </a>
+            <a href="#" onclick="showSection('tasks')" class="sidebar-item flex items-center px-6 py-4 transition-all" id="nav-tasks">
+                <i class="fas fa-check-double w-6"></i> Tasks
+            </a>
+            <a href="#" onclick="showSection('finance')" class="sidebar-item flex items-center px-6 py-4 transition-all" id="nav-finance">
+                <i class="fas fa-wallet w-6"></i> Finance
+            </a>
+            <a href="#" onclick="showSection('notes')" class="sidebar-item flex items-center px-6 py-4 transition-all" id="nav-notes">
+                <i class="fas fa-sticky-note w-6"></i> Quick Notes
+            </a>
+            <a href="#" onclick="exitApp()" class="sidebar-item flex items-center px-6 py-4 transition-all text-red-400 mt-auto">
+                <i class="fas fa-sign-out-alt w-6"></i> Back to Home
+            </a>
+        </nav>
+
+        <div class="p-6 hidden md:block">
+            <div class="glass p-4 rounded-xl text-sm">
+                <p class="text-slate-400">System Status</p>
+                <div class="flex items-center gap-2 mt-1">
+                    <span class="w-2 h-2 rounded-full bg-green-500"></span>
+                    <span class="text-xs text-green-500">Online</span>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content Area (Hidden initially) -->
+    <main id="app-main" class="flex-1 h-full overflow-y-auto p-4 md:p-8 custom-scroll hidden">
+        
+        <!-- Header -->
+        <header class="flex justify-between items-center mb-8">
+            <div>
+                <h2 id="section-title" class="text-3xl font-bold">Workspace Overview</h2>
+                <p class="text-slate-400" id="section-desc">Manage your productivity and insights here.</p>
+            </div>
+            <div class="flex items-center gap-4">
+                <button class="p-2 glass rounded-full hover:text-blue-400 transition hidden sm:block">
+                    <i class="fas fa-bell"></i>
+                </button>
+                <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-blue-500 to-purple-500 border-2 border-slate-700"></div>
+            </div>
+        </header>
+
+        <!-- Dashboard Section -->
+        <section id="dashboard-section" class="animate-fade">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="glass p-6 rounded-2xl">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="p-3 bg-blue-500/10 text-blue-500 rounded-xl">
+                            <i class="fas fa-tasks text-xl"></i>
+                        </div>
+                        <span class="text-xs text-green-400 bg-green-400/10 px-2 py-1 rounded">Live</span>
+                    </div>
+                    <h3 class="text-slate-400 text-sm font-medium uppercase tracking-wider">Pending Tasks</h3>
+                    <p class="text-3xl font-bold mt-1" id="dash-task-count">0</p>
+                </div>
+                <div class="glass p-6 rounded-2xl">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="p-3 bg-purple-500/10 text-purple-500 rounded-xl">
+                            <i class="fas fa-wallet text-xl"></i>
+                        </div>
+                        <span class="text-xs text-slate-400 bg-slate-400/10 px-2 py-1 rounded">Balance</span>
+                    </div>
+                    <h3 class="text-slate-400 text-sm font-medium uppercase tracking-wider">Current Fund</h3>
+                    <p class="text-3xl font-bold mt-1" id="dash-balance">$0.00</p>
+                </div>
+                <div class="glass p-6 rounded-2xl">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="p-3 bg-orange-500/10 text-orange-500 rounded-xl">
+                            <i class="fas fa-sticky-note text-xl"></i>
+                        </div>
+                        <span class="text-xs text-orange-400 bg-orange-400/10 px-2 py-1 rounded">Stored</span>
+                    </div>
+                    <h3 class="text-slate-400 text-sm font-medium uppercase tracking-wider">Notes Logged</h3>
+                    <p class="text-3xl font-bold mt-1" id="dash-note-count">0</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="glass p-6 rounded-2xl min-h-[300px]">
+                    <h3 class="text-lg font-bold mb-4">Task Completion Rate</h3>
+                    <div class="relative pt-10">
+                         <div class="flex mb-2 items-center justify-between">
+                            <div>
+                              <span class="text-xs font-semibold inline-block py-1 px-2 uppercase rounded-full text-blue-600 bg-blue-200">
+                                Progress
+                              </span>
+                            </div>
+                            <div class="text-right">
+                              <span id="progress-text" class="text-xs font-semibold inline-block text-blue-400">
+                                0%
+                              </span>
+                            </div>
+                          </div>
+                          <div class="overflow-hidden h-2 mb-4 text-xs flex rounded bg-slate-700">
+                            <div id="progress-bar" style="width:0%" class="shadow-none flex flex-col text-center whitespace-nowrap text-white justify-center bg-blue-500 transition-all duration-500"></div>
+                          </div>
+                          <p class="text-xs text-slate-500 mt-4">Calculated based on your completed tasks vs total tasks assigned for today.</p>
+                    </div>
+                </div>
+                <div class="glass p-6 rounded-2xl">
+                    <h3 class="text-lg font-bold mb-4">Recent Notes Preview</h3>
+                    <div id="dash-notes-list" class="space-y-3">
+                        <div class="flex flex-col items-center justify-center py-10 opacity-30">
+                            <i class="fas fa-folder-open text-4xl mb-2"></i>
+                            <p>No notes yet.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tasks Section -->
+        <section id="tasks-section" class="hidden animate-fade">
+            <div class="glass p-6 rounded-2xl max-w-2xl mx-auto shadow-2xl">
+                <h3 class="text-xl font-bold mb-4">Daily Objectives</h3>
+                <div class="flex gap-2 mb-6">
+                    <input type="text" id="taskInput" placeholder="Add a new goal..." class="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all">
+                    <button onclick="addTask()" class="bg-blue-600 hover:bg-blue-500 px-6 py-3 rounded-xl font-bold transition shadow-lg shadow-blue-600/20">Add Task</button>
+                </div>
+                <div class="max-h-[400px] overflow-y-auto custom-scroll pr-2">
+                    <ul id="taskList" class="space-y-3">
+                        <!-- Tasks go here -->
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Finance Section -->
+        <section id="finance-section" class="hidden animate-fade">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="glass p-6 rounded-2xl h-fit">
+                    <h3 class="text-xl font-bold mb-6 text-blue-400">Log Transaction</h3>
+                    <div class="space-y-5">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Description</label>
+                            <input type="text" id="transName" placeholder="e.g. Weekly Groceries" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 focus:outline-none focus:border-blue-500 transition">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Amount</label>
+                            <div class="relative">
+                                <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500">$</span>
+                                <input type="number" id="transAmount" placeholder="0.00" class="w-full bg-slate-800 border border-slate-700 rounded-xl pl-8 pr-4 py-3 focus:outline-none focus:border-blue-500 transition">
+                            </div>
+                        </div>
+                        <div class="flex gap-4 pt-2">
+                            <button onclick="addTransaction('income')" class="flex-1 bg-green-500 hover:bg-green-400 text-white font-bold py-4 rounded-xl shadow-lg shadow-green-500/10 transition">Income</button>
+                            <button onclick="addTransaction('expense')" class="flex-1 bg-red-500 hover:bg-red-400 text-white font-bold py-4 rounded-xl shadow-lg shadow-red-500/10 transition">Expense</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="glass p-6 rounded-2xl flex flex-col">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-xl font-bold">Transaction History</h3>
+                        <button onclick="clearFinance()" class="text-xs text-slate-500 hover:text-red-400">Clear All</button>
+                    </div>
+                    <div id="transList" class="space-y-3 flex-1 overflow-y-auto custom-scroll pr-2 max-h-[400px]">
+                        <!-- History injected here -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Notes Section -->
+        <section id="notes-section" class="hidden animate-fade">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" id="notesGrid">
+                <!-- Add New Note Card -->
+                <div onclick="openNoteModal()" class="border-2 border-dashed border-slate-700 p-6 rounded-2xl flex flex-col items-center justify-center text-slate-500 hover:border-blue-500 hover:text-blue-500 cursor-pointer transition h-56 bg-slate-800/20 group">
+                    <div class="w-12 h-12 rounded-full border-2 border-slate-700 flex items-center justify-center mb-4 group-hover:border-blue-500 transition">
+                        <i class="fas fa-plus text-xl"></i>
+                    </div>
+                    <span class="font-bold">New Thought</span>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Note Modal -->
+    <div id="noteModal" class="fixed inset-0 bg-black/90 backdrop-blur-md hidden flex items-center justify-center p-4 z-[200]">
+        <div class="glass w-full max-w-xl rounded-3xl p-8 border border-white/10 shadow-2xl animate-fade">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold">Quick Note</h3>
+                <button onclick="closeNoteModal()" class="text-slate-500 hover:text-white"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="space-y-4">
+                <input type="text" id="noteTitle" placeholder="What's this about?" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-5 py-4 text-lg focus:outline-none focus:border-blue-500 transition">
+                <textarea id="noteContent" rows="6" placeholder="Spill your ideas here..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-5 py-4 focus:outline-none focus:border-blue-500 transition custom-scroll"></textarea>
+            </div>
+            <div class="flex gap-4 mt-8">
+                <button onclick="saveNote()" class="flex-1 bg-blue-600 hover:bg-blue-500 py-4 rounded-xl font-bold text-lg transition shadow-xl shadow-blue-600/20">Secure Note</button>
+                <button onclick="closeNoteModal()" class="px-8 py-4 rounded-xl bg-slate-700 hover:bg-slate-600 font-bold">Discard</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global App State
+        let tasks = [];
+        let transactions = [];
+        let notes = [];
+
+        // App Entry/Exit
+        function enterApp() {
+            document.getElementById('home-page').classList.add('hidden');
+            document.getElementById('app-sidebar').classList.add('flex');
+            document.getElementById('app-sidebar').classList.remove('hidden');
+            document.getElementById('app-main').classList.remove('hidden');
+            showSection('dashboard');
+        }
+
+        function exitApp() {
+            document.getElementById('home-page').classList.remove('hidden');
+            document.getElementById('app-sidebar').classList.add('hidden');
+            document.getElementById('app-sidebar').classList.remove('flex');
+            document.getElementById('app-main').classList.add('hidden');
+        }
+
+        // Navigation Controller
+        function showSection(sectionId) {
+            const sections = ['dashboard', 'tasks', 'finance', 'notes'];
+            sections.forEach(s => {
+                document.getElementById(`${s}-section`).classList.add('hidden');
+                document.getElementById(`nav-${s}`).classList.remove('active-nav');
+            });
+
+            document.getElementById(`${sectionId}-section`).classList.remove('hidden');
+            document.getElementById(`nav-${sectionId}`).classList.add('active-nav');
+
+            const headerData = {
+                dashboard: ["Workspace Overview", "Real-time analytics and quick insights."],
+                tasks: ["Mission Control", "Manage and complete your daily goals."],
+                finance: ["Financial Hub", "Track your incoming and outgoing funds."],
+                notes: ["Creative Vault", "Save and review your important thoughts."]
+            };
+
+            document.getElementById('section-title').innerText = headerData[sectionId][0];
+            document.getElementById('section-desc').innerText = headerData[sectionId][1];
+        }
+
+        // --- TASK LOGIC ---
+        function addTask() {
+            const input = document.getElementById('taskInput');
+            const value = input.value.trim();
+            if (!value) return;
+
+            tasks.push({ id: Date.now(), text: value, done: false });
+            input.value = '';
+            renderTasks();
+            updateDashboard();
+        }
+
+        function toggleTask(id) {
+            tasks = tasks.map(t => t.id === id ? {...t, done: !t.done} : t);
+            renderTasks();
+            updateDashboard();
+        }
+
+        function deleteTask(id) {
+            tasks = tasks.filter(t => t.id !== id);
+            renderTasks();
+            updateDashboard();
+        }
+
+        function renderTasks() {
+            const list = document.getElementById('taskList');
+            if (tasks.length === 0) {
+                list.innerHTML = `<div class="text-center py-10 opacity-30"><p>No tasks yet. Start by adding one!</p></div>`;
+                return;
+            }
+            list.innerHTML = tasks.map(t => `
+                <li class="glass p-4 rounded-2xl flex items-center justify-between group transition-all">
+                    <div class="flex items-center gap-4">
+                        <button onclick="toggleTask(${t.id})" class="w-7 h-7 rounded-full border-2 ${t.done ? 'bg-blue-500 border-blue-500' : 'border-slate-600'} flex items-center justify-center transition-all">
+                            ${t.done ? '<i class="fas fa-check text-xs text-white"></i>' : ''}
+                        </button>
+                        <span class="text-lg ${t.done ? 'line-through text-slate-500' : 'text-slate-200'}">${t.text}</span>
+                    </div>
+                    <button onclick="deleteTask(${t.id})" class="text-slate-600 hover:text-red-500 transition-colors p-2">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </li>
+            `).join('');
+        }
+
+        // --- FINANCE LOGIC ---
+        function addTransaction(type) {
+            const nameIn = document.getElementById('transName');
+            const amountIn = document.getElementById('transAmount');
+            const name = nameIn.value.trim();
+            const amount = parseFloat(amountIn.value);
+
+            if (!name || isNaN(amount)) return;
+
+            transactions.unshift({
+                id: Date.now(),
+                name: name,
+                amount: type === 'expense' ? -Math.abs(amount) : Math.abs(amount),
+                date: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            });
+
+            nameIn.value = '';
+            amountIn.value = '';
+            renderFinance();
+            updateDashboard();
+        }
+
+        function clearFinance() {
+            transactions = [];
+            renderFinance();
+            updateDashboard();
+        }
+
+        function renderFinance() {
+            const list = document.getElementById('transList');
+            if (transactions.length === 0) {
+                list.innerHTML = `<p class="text-slate-500 italic text-center py-10">No recent transactions.</p>`;
+                return;
+            }
+            list.innerHTML = transactions.map(t => `
+                <div class="flex items-center justify-between p-5 glass rounded-2xl border-l-4 ${t.amount > 0 ? 'border-green-500' : 'border-red-500'} animate-fade">
+                    <div>
+                        <p class="font-bold text-slate-100">${t.name}</p>
+                        <p class="text-xs text-slate-500 uppercase tracking-tighter">${t.date}</p>
+                    </div>
+                    <span class="text-lg font-bold ${t.amount > 0 ? 'text-green-400' : 'text-red-400'}">
+                        ${t.amount > 0 ? '+' : ''}${t.amount.toLocaleString(undefined, {minimumFractionDigits: 2})}
+                    </span>
+                </div>
+            `).join('');
+        }
+
+        // --- NOTES LOGIC ---
+        function openNoteModal() { document.getElementById('noteModal').classList.remove('hidden'); }
+        function closeNoteModal() { document.getElementById('noteModal').classList.add('hidden'); }
+
+        function saveNote() {
+            const titleIn = document.getElementById('noteTitle');
+            const contentIn = document.getElementById('noteContent');
+            const title = titleIn.value.trim();
+            const content = contentIn.value.trim();
+
+            if (!title) return;
+
+            notes.unshift({ id: Date.now(), title, content });
+            titleIn.value = '';
+            contentIn.value = '';
+            closeNoteModal();
+            renderNotes();
+            updateDashboard();
+        }
+
+        function renderNotes() {
+            const grid = document.getElementById('notesGrid');
+            const newCard = `
+                <div onclick="openNoteModal()" class="border-2 border-dashed border-slate-700 p-6 rounded-2xl flex flex-col items-center justify-center text-slate-500 hover:border-blue-500 hover:text-blue-500 cursor-pointer transition h-56 bg-slate-800/20 group">
+                    <div class="w-12 h-12 rounded-full border-2 border-slate-700 flex items-center justify-center mb-4 group-hover:border-blue-500 transition">
+                        <i class="fas fa-plus text-xl"></i>
+                    </div>
+                    <span class="font-bold">New Thought</span>
+                </div>`;
+            
+            grid.innerHTML = notes.map(n => `
+                <div class="glass p-8 rounded-3xl h-56 overflow-hidden relative group animate-fade border border-white/5 hover:border-blue-500/50 transition-all duration-300">
+                    <h4 class="font-bold text-xl text-blue-400 mb-3 truncate">${n.title}</h4>
+                    <p class="text-sm text-slate-400 leading-relaxed">${n.content}</p>
+                    <div class="absolute bottom-0 left-0 right-0 h-12 bg-gradient-to-t from-slate-900 to-transparent"></div>
+                    <button onclick="deleteNote(${n.id})" class="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition text-slate-600 hover:text-red-500">
+                        <i class="fas fa-trash-alt"></i>
+                    </button>
+                </div>
+            `).join('') + newCard;
+
+            // Dashboard Preview Update
+            const dashNotes = document.getElementById('dash-notes-list');
+            if (notes.length > 0) {
+                dashNotes.innerHTML = notes.slice(0, 2).map(n => `
+                    <div class="p-4 bg-blue-500/10 rounded-xl border-l-4 border-blue-500">
+                        <p class="font-bold text-sm text-blue-300">${n.title}</p>
+                        <p class="text-xs text-slate-400 truncate mt-1">${n.content}</p>
+                    </div>
+                `).join('');
+            } else {
+                dashNotes.innerHTML = `<div class="opacity-20 text-center py-6"><p>No notes</p></div>`;
+            }
+        }
+
+        function deleteNote(id) {
+            notes = notes.filter(n => n.id !== id);
+            renderNotes();
+            updateDashboard();
+        }
+
+        // --- DASHBOARD UPDATE ---
+        function updateDashboard() {
+            // Stats
+            const pendingTasks = tasks.filter(t => !t.done).length;
+            document.getElementById('dash-task-count').innerText = pendingTasks;
+            
+            const balance = transactions.reduce((acc, curr) => acc + curr.amount, 0);
+            document.getElementById('dash-balance').innerText = `$${balance.toLocaleString(undefined, {minimumFractionDigits: 2})}`;
+            
+            document.getElementById('dash-note-count').innerText = notes.length;
+
+            // Progress Bar
+            const total = tasks.length;
+            const done = tasks.filter(t => t.done).length;
+            const percent = total === 0 ? 0 : Math.round((done / total) * 100);
+            
+            document.getElementById('progress-bar').style.width = `${percent}%`;
+            document.getElementById('progress-text').innerText = `${percent}%`;
+        }
+    </script>
+</body>
+</html>
